@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alo Alo Mobile">
+<title>Alo Alo mobile — Quản Lý Sửa Chữa</title>
+<style>
+:root {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --sep: #38383a;
+  --text: #f5f5f7;
+  --muted: #98989f;
+  --blue: #0a84ff;
+  --green: #30d158;
+  --amber: #ff9f0a;
+  --red: #ff453a;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.app {
+  max-width: 460px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+.hidden { display: none !important; }
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--sep);
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.logo-box {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--blue); color: #fff; font-weight: 700; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.shop-title { margin: 0; font-size: 18px; font-weight: 700; }
+.shop-sub { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+.badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px;
+  background: var(--card2); color: #d1d1d6; border: 1px solid var(--sep);
+}
+.badge-sync {
+  background: rgba(48, 209, 88, 0.18); color: var(--green); border-color: rgba(48, 209, 88, 0.4);
+}
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 999px;
+  background: var(--card2); border: 1px solid var(--sep); color: #fff;
+  font-size: 16px; cursor: pointer;
+}
+.section { padding: 12px 16px 18px; }
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-icon { position: absolute; left: 12px; top: 11px; font-size: 14px; color: var(--muted); }
+.input, .textarea, .select {
+  width: 100%; background: var(--card2); color: var(--text);
+  border: 1px solid var(--sep); border-radius: 12px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit;
+}
+.input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--blue); }
+.search-input { padding-left: 36px; background: var(--card); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--sep);
+  border-radius: 16px; padding: 12px;
+}
+.stat-lbl { font-size: 11px; color: var(--muted); }
+.stat-val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+.c-amber { color: var(--amber); }
+.c-blue { color: var(--blue); }
+.c-red { color: var(--red); }
+.c-green { color: var(--green); }
+.filter-row {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 6px;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.chip-btn {
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  white-space: nowrap; border: 1px solid var(--sep);
+  background: var(--card); color: #d1d1d6; cursor: pointer;
+}
+.chip-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.card {
+  background: var(--card); border: 1px solid var(--sep);
+  border-radius: 16px; padding: 14px; margin-bottom: 10px;
+}
+.card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.order-id { font-family: monospace; font-size: 12px; font-weight: 700; color: var(--blue); }
+.st-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.st-proc { background: rgba(255, 159, 10, 0.2); color: var(--amber); }
+.st-done { background: rgba(10, 132, 255, 0.2); color: var(--blue); }
+.st-paid { background: rgba(48, 209, 88, 0.2); color: var(--green); }
+.st-canc { background: rgba(255, 69, 58, 0.2); color: var(--red); }
+.dev-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
+.cust-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.detail-box {
+  background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(56, 56, 58, 0.7);
+  border-radius: 12px; padding: 10px; font-size: 12px; margin-top: 10px; line-height: 1.5;
+}
+.actions-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.btn {
+  border: none; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.btn-primary { background: var(--blue); color: #fff; width: 100%; padding: 14px; font-size: 14px; font-weight: 700; }
+.btn-sec { background: var(--card2); color: #e5e5ea; border: 1px solid var(--sep); }
+.btn-soft-blue { background: rgba(10, 132, 255, 0.18); color: var(--blue); }
+.btn-soft-red { background: rgba(255, 69, 58, 0.16); color: var(--red); }
+.btn-green { background: var(--green); color: #000; font-weight: 700; }
+.form-lbl { display: block; font-size: 12px; font-weight: 600; color: #d1d1d6; margin-bottom: 6px; }
+.mini-lbl { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag-pill {
+  padding: 5px 10px; border-radius: 999px; font-size: 11px;
+  background: var(--card2); color: #e5e5ea; border: 1px solid var(--sep); cursor: pointer;
+}
+.pattern-box {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  width: 144px; margin: 8px auto 0; background: var(--card2);
+  padding: 10px; border-radius: 16px; border: 1px solid var(--sep);
+}
+.p-dot {
+  width: 34px; height: 34px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7); border: 1px solid #636366;
+  color: #d1d1d6; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.p-dot.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.bar-track { width: 100%; height: 8px; background: var(--card2); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+.modal {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.9);
+  overflow-y: auto; padding: 14px;
+}
+.sheet {
+  background: #ffffff; color: #000000; border-radius: 16px; padding: 16px; margin-top: 10px;
+}
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  background: rgba(28, 28, 30, 0.96); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--sep);
+  padding: 6px 0 max(10px, env(safe-area-inset-bottom));
+}
+.tabbar-inner { max-width: 460px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab-btn {
+  background: none; border: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 4px 0; font-size: 10px; font-weight: 600; cursor: pointer;
+}
+.tab-btn.active { color: var(--blue); }
+.tab-ico { font-size: 18px; line-height: 1; }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; padding: 0; }
+  .modal { position: static; background: #fff; padding: 0; }
+  .sheet { box-shadow: none; margin: 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr no-print">
+    <div>
+      <div class="brand-row">
+        <span class="logo-box">AL</span>
+        <h1 id="hdr-shop-name" class="shop-title">Alo Alo mobile</h1>
+        <span id="sync-badge" class="badge">Máy cục bộ</span>
+      </div>
+      <p id="hdr-shop-addr" class="shop-sub">149 Trần Cao Vân, Đà Nẵng</p>
+    </div>
+    <button type="button" class="icon-btn" onclick="togglePrivacy()" title="Ẩn/Hiện giá">
+      <span id="eye-icon">👁️</span>
+    </button>
+  </header>
+
+  <section id="tab-orders" class="section no-print">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" class="input search-input" type="text" oninput="renderOrders()" placeholder="Tìm tên, SĐT, IMEI, đời máy, lỗi...">
+    </div>
+
+    <div class="grid-2">
+      <div class="stat-card">
+        <div class="stat-lbl">Đang xử lý</div>
+        <div id="stat-processing" class="stat-val c-amber">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Đã xong / Chờ giao</div>
+        <div id="stat-ready" class="stat-val c-blue">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Khách còn nợ</div>
+        <div id="stat-debt" class="stat-val c-red">0đ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Doanh thu tháng</div>
+        <div id="stat-revenue" class="stat-val c-green">0đ</div>
+      </div>
+    </div>
+
+    <div id="status-filters" class="filter-row"></div>
+    <div id="orders-list"></div>
+  </section>
+
+  <section id="tab-create" class="section hidden no-print">
+    <div class="card-title-row" style="margin-bottom:10px;align-items:center;">
+      <h2 id="form-title" style="margin:0;font-size:16px;">Tiếp nhận phiếu mới</h2>
+      <button type="button" class="btn btn-soft-blue" onclick="resetForm()">Làm mới</button>
+    </div>
+
+    <form id="order-form" onsubmit="saveOrder(event)">
+      <input type="hidden" id="edit-id">
+
+      <div class="card">
+        <label class="form-lbl">Loại phiếu</label>
+        <div class="grid-3">
+          <button type="button" class="chip-btn active stype-btn" data-stype="Sửa chữa" onclick="setServiceType('Sửa chữa')">Sửa chữa</button>
+          <button type="button" class="chip-btn stype-btn" data-stype="Bán máy" onclick="setServiceType('Bán máy')">Bán máy</button>
+          <button type="button" class="chip-btn stype-btn" data-stype="Mua máy" onclick="setServiceType('Mua máy')">Mua máy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <label class="form-lbl">Thông tin khách hàng</label>
+          <span id="returning-badge" class="badge badge-sync hidden">Khách quen</span>
+        </div>
+        <input id="cust-phone" class="input" type="tel" required oninput="checkReturningCustomer()" placeholder="Số điện thoại khách hàng *" style="margin-bottom:8px;">
+        <div id="returning-suggestions" class="hidden" style="margin-bottom:8px;"></div>
+        <input id="cust-name" class="input" type="text" required placeholder="Tên khách hàng *">
+      </div>
+
+      <div class="card">
+        <label class="form-lbl">Thiết bị & Tình trạng lỗi</label>
+        <input id="device-model" class="input" type="text" required placeholder="Đời máy (VD: iPhone 14 Pro Max, 16 Pro Max...)" style="margin-bottom:8px;">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input id="device-imei" class="input" type="text" placeholder="IMEI / Serial">
+          <input id="device-pass" class="input" type="text" placeholder="Mật khẩu / Passcode">
+        </div>
+        <div class="mini-lbl">Chọn nhanh lỗi phổ biến:</div>
+        <div id="fault-chips" class="tag-list"></div>
+        <textarea id="device-fault" class="textarea" rows="2" required placeholder="Mô tả chi tiết lỗi / yêu cầu..."></textarea>
+
+        <div style="margin-top:10px;">
+          <div class="card-title-row" style="align-items:center;">
+            <span class="mini-lbl">Hình vẽ mở khóa (Pattern 3x3): <strong id="pattern-text" class="c-blue">Chưa vẽ</strong></span>
+            <button type="button" class="btn btn-soft-red" style="padding:4px 8px;" onclick="clearPattern()">Xóa hình</button>
+          </div>
+          <div id="pattern-grid" class="pattern-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="form-lbl">Báo giá, thanh toán & bảo hành</label>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <span class="mini-lbl">Giá báo khách (đ)</span>
+            <input id="price-quote" class="input" type="number" min="0" step="1000" oninput="updateLiveProfit()" placeholder="0">
+          </div>
+          <div>
+            <span class="mini-lbl">Tiền cọc / Đã trả (đ)</span>
+            <input id="price-deposit" class="input" type="number" min="0" step="1000" oninput="updateLiveProfit()" placeholder="0">
+          </div>
+        </div>
+
+        <div id="internal-cost-box" class="detail-box" style="margin-bottom:8px;">
+          <div class="card-title-row">
+            <span class="mini-lbl c-amber">🔒 Giá vốn linh kiện (Nội bộ)</span>
+            <span id="live-profit-preview" class="mini-lbl c-green">Lãi dự kiến: 0đ</span>
+          </div>
+          <input id="price-cost" class="input" type="number" min="0" step="1000" oninput="updateLiveProfit()" placeholder="Nhập giá vốn linh kiện...">
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <span class="mini-lbl">Thanh toán</span>
+            <select id="pay-method" class="select">
+              <option value="Chưa TT">Chưa TT</option>
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Chuyển khoản">Chuyển khoản</option>
+            </select>
+          </div>
+          <div>
+            <span class="mini-lbl">Bảo hành</span>
+            <select id="warranty-period" class="select">
+              <option value="1 tháng">1 tháng</option>
+              <option value="7 ngày">7 ngày</option>
+              <option value="3 tháng">3 tháng</option>
+              <option value="6 tháng">6 tháng</option>
+              <option value="12 tháng">12 tháng</option>
+              <option value="Không BH">Không BH</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <span class="mini-lbl">Kỹ thuật viên</span>
+            <input id="tech-name" class="input" type="text" placeholder="Tên KTV phụ trách">
+          </div>
+          <div>
+            <span class="mini-lbl">Hẹn trả máy</span>
+            <input id="due-date" class="input" type="date">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="form-lbl">Ghi chú & Checklist nhận máy</label>
+        <div id="note-chips" class="tag-list"></div>
+        <input id="order-note" class="input" type="text" placeholder="Ghi chú thêm (tình trạng vỏ, SIM, phụ kiện...)">
+      </div>
+
+      <button type="submit" class="btn btn-primary">💾 Lưu Phiếu Dịch Vụ</button>
+    </form>
+  </section>
+
+  <section id="tab-reports" class="section hidden no-print">
+    <h2 style="margin:0 0 10px;font-size:16px;">Báo cáo doanh thu & lợi nhuận</h2>
+    <div class="grid-2">
+      <div class="stat-card">
+        <div class="stat-lbl">Thực thu (Đã giao)</div>
+        <div id="rep-collected" class="stat-val c-green">0đ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Dự kiến chờ thu</div>
+        <div id="rep-pending" class="stat-val c-amber">0đ</div>
+      </div>
+      <div id="rep-profit-card" class="stat-card">
+        <div class="stat-lbl">Lợi nhuận (Đã trừ vốn)</div>
+        <div id="rep-profit" class="stat-val c-blue">0đ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Tổng phiếu</div>
+        <div id="rep-count" class="stat-val">0 phiếu</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px;">
+      <div class="form-lbl">Đối soát phương thức thanh toán</div>
+      <div class="card-title-row" style="padding:6px 0;border-bottom:1px solid var(--sep);font-size:12px;">
+        <span class="shop-sub">Tiền mặt</span>
+        <strong id="rep-cash">0đ</strong>
+      </div>
+      <div class="card-title-row" style="padding:6px 0;font-size:12px;">
+        <span class="shop-sub">Chuyển khoản</span>
+        <strong id="rep-transfer">0đ</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-lbl">Doanh thu 6 tháng gần nhất</div>
+      <div id="month-chart"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="section hidden no-print">
+    <h2 style="margin:0 0 10px;font-size:16px;">Cài đặt cửa hàng & Đồng bộ</h2>
+
+    <div class="card">
+      <div class="form-lbl">Thông tin cửa hàng & VietQR</div>
+      <input id="cfg-name" class="input" type="text" placeholder="Tên cửa hàng" style="margin-bottom:8px;">
+      <input id="cfg-addr" class="input" type="text" placeholder="Địa chỉ" style="margin-bottom:8px;">
+      <input id="cfg-phone" class="input" type="text" placeholder="Số điện thoại hotline" style="margin-bottom:8px;">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input id="cfg-bank" class="input" type="text" placeholder="Mã ngân hàng (VCB, MB...)">
+        <input id="cfg-acc" class="input" type="text" placeholder="Số tài khoản nhận tiền">
+      </div>
+      <button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="saveShopConfig()">Lưu thông tin cửa hàng</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <span class="form-lbl">Đồng bộ đa thiết bị (Firebase)</span>
+        <span class="c-green" style="font-size:11px;">Realtime</span>
+      </div>
+      <p class="shop-sub" style="margin-bottom:8px;line-height:1.45;">Dán URL Firebase Realtime Database để quầy và các kỹ thuật viên dùng chung dữ liệu.</p>
+      <input id="cfg-fb-url" class="input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" style="margin-bottom:8px;">
+      <div class="grid-2">
+        <button type="button" class="btn btn-green" onclick="connectFirebase()">Kết nối & Đồng bộ</button>
+        <button type="button" class="btn btn-soft-red" onclick="disconnectFirebase()">Ngắt kết nối</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-lbl">Sao lưu & Khôi phục dữ liệu</div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-sec" onclick="exportJSON()">⬇️ Xuất JSON</button>
+        <button type="button" class="btn btn-sec" onclick="exportCSV()">📊 Xuất CSV</button>
+      </div>
+      <label class="btn btn-sec" style="display:block;text-align:center;color:var(--blue);">
+        ⬆️ Nhập file JSON sao lưu
+        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+      </label>
+    </div>
+  </section>
+
+  <div id="print-modal" class="modal hidden">
+    <div class="app" style="min-height:auto;">
+      <div class="card-title-row no-print" style="align-items:center;">
+        <div class="filter-row" style="padding:0;margin:0;">
+          <button type="button" class="chip-btn active pm-btn" data-pm="A4" onclick="setPrintMode('A4')">A4</button>
+          <button type="button" class="chip-btn pm-btn" data-pm="A5" onclick="setPrintMode('A5')">A5</button>
+          <button type="button" class="chip-btn pm-btn" data-pm="K80" onclick="setPrintMode('K80')">Bill K80</button>
+          <button type="button" class="chip-btn pm-btn" data-pm="TEM" onclick="setPrintMode('TEM')">Tem máy</button>
+        </div>
+        <button type="button" class="btn btn-soft-red" onclick="closePrintModal()">Đóng</button>
+      </div>
+      <div id="print-sheet" class="sheet"></div>
+      <div class="grid-2 no-print" style="margin-top:10px;">
+        <button type="button" class="btn btn-sec" style="padding:12px;" onclick="copyReceiptText()">📋 Copy gửi Zalo</button>
+        <button type="button" class="btn btn-primary" style="padding:12px;" onclick="window.print()">🖨️ In phiếu</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar no-print">
+    <div class="tabbar-inner">
+      <button type="button" class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">
+        <span class="tab-ico">📋</span>
+        <span>Phiếu</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="create" onclick="switchTab('create')">
+        <span class="tab-ico">➕</span>
+        <span>Nhận máy</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="reports" onclick="switchTab('reports')">
+        <span class="tab-ico">📈</span>
+        <span>Doanh thu</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+        <span class="tab-ico">⚙️</span>
+        <span>Cài đặt</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+const STORAGE_KEY = 'aloalo_mobile_repair_v1';
+const DEFAULT_FAULTS = [
+  'Thay pin', 'Thay màn hình', 'Ép kính', 'Mất nguồn', 'SMC panic',
+  'Thay chân sạc', 'Vào nước', 'Thay loa/mic', 'Thay camera',
+  'Thay nắp lưng', 'Chạy phần mềm', 'Sửa WiFi/Sóng', 'Thay vỏ/sườn'
+];
+const DEFAULT_NOTES = [
+  'Bao test 7 ngày', 'Không BH rơi vỡ/vào nước',
+  'Khách để lại SIM', 'Máy không mật khẩu', 'Tặng cường lực'
+];
+const STATUS_LIST = ['Đang xử lý', 'Đã xong', 'Đã giao', 'Hủy'];
+
+let state = {
+  shop: {
+    name: 'Alo Alo mobile',
+    addr: '149 Trần Cao Vân, Đà Nẵng',
+    phone: '0905 149 149',
+    bank: 'MB',
+    acc: '',
+    fbUrl: ''
+  },
+  privacyMode: false,
+  currentTab: 'orders',
+  statusFilter: 'Đang xử lý',
+  serviceType: 'Sửa chữa',
+  patternSeq: [],
+  printMode: 'A5',
+  activePrintId: null,
+  orders: [
+    {
+      id: 'AL001',
+      createdAt: new Date().toISOString(),
+      serviceType: 'Sửa chữa',
+      custName: 'Nguyễn Minh Tuấn',
+      custPhone: '0905112233',
+      device: 'iPhone 14 Pro Max',
+      imei: '358412901122334',
+      pass: '123456',
+      fault: 'Mất nguồn / SMC panic',
+      pattern: [1, 2, 5, 8],
+      quote: 1450000,
+      deposit: 500000,
+      cost: 450000,
+      payMethod: 'Chuyển khoản',
+      warranty: '3 tháng',
+      tech: 'KTV Chính',
+      dueDate: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10),
+      note: 'Bao test 7 ngày, Khách để lại SIM',
+      status: 'Đang xử lý'
+    }
+  ]
+};
+
+let fbPollTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign({}, state, parsed, {
+        shop: Object.assign({}, state.shop, parsed.shop || {})
+      });
+    }
+  } catch (e) {}
+}
+
+function saveState(pushCloud) {
+  if (pushCloud === undefined) pushCloud = true;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  if (pushCloud && state.shop.fbUrl) {
+    pushToFirebase();
+  }
+}
+
+function fmtMoney(n) {
+  if (state.privacyMode) return '••••••';
+  return (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
+}
+
+function togglePrivacy() {
+  state.privacyMode = !state.privacyMode;
+  document.getElementById('eye-icon').textContent = state.privacyMode ? '🙈' : '👁️';
+  saveState(false);
+  renderAll();
+}
+
+function switchTab(tab) {
+  state.currentTab = tab;
+  ['orders', 'create', 'reports', 'settings'].forEach(function(t) {
+    var el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+  });
+  if (tab === 'reports') renderReports();
+  if (tab === 'settings') fillSettingsForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setServiceType(type) {
+  state.serviceType = type;
+  document.querySelectorAll('.stype-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-stype') === type);
+  });
+}
+
+function initChipsAndPattern() {
+  var fWrap = document.getElementById('fault-chips');
+  fWrap.innerHTML = DEFAULT_FAULTS.map(function(f) {
+    return '<button type="button" class="tag-pill" onclick="addFaultChip('' + f + '')">' + f + '</button>';
+  }).join('');
+
+  var nWrap = document.getElementById('note-chips');
+  nWrap.innerHTML = DEFAULT_NOTES.map(function(n) {
+    return '<button type="button" class="tag-pill" onclick="addNoteChip('' + n + '')">' + n + '</button>';
+  }).join('');
+
+  var pGrid = document.getElementById('pattern-grid');
+  var dots = '';
+  for (var i = 1; i <= 9; i++) {
+    dots += '<button type="button" id="p-dot-' + i + '" class="p-dot" onclick="tapPattern(' + i + ')">' + i + '</button>';
+  }
+  pGrid.innerHTML = dots;
+}
+
+function addFaultChip(f) {
+  var el = document.getElementById('device-fault');
+  el.value = el.value ? (el.value.indexOf(f) !== -1 ? el.value : el.value + ', ' + f) : f;
+}
+
+function addNoteChip(n) {
+  var el = document.getElementById('order-note');
+  el.value = el.value ? (el.value.indexOf(n) !== -1 ? el.value : el.value + ', ' + n) : n;
+}
+
+function tapPattern(num) {
+  if (state.patternSeq.indexOf(num) === -1) {
+    state.patternSeq.push(num);
+  }
+  renderPattern();
+}
+
+function clearPattern() {
+  state.patternSeq = [];
+  renderPattern();
+}
+
+function renderPattern() {
+  document.getElementById('pattern-text').textContent =
+    state.patternSeq.length ? state.patternSeq.join(' → ') : 'Chưa vẽ';
+  for (var i = 1; i <= 9; i++) {
+    var dot = document.getElementById('p-dot-' + i);
+    var idx = state.patternSeq.indexOf(i);
+    if (idx !== -1) {
+      dot.className = 'p-dot active';
+      dot.textContent = String(idx + 1);
+    } else {
+      dot.className = 'p-dot';
+      dot.textContent = String(i);
+    }
+  }
+}
+
+function updateLiveProfit() {
+  var q = Number(document.getElementById('price-quote').value) || 0;
+  var c = Number(document.getElementById('price-cost').value) || 0;
+  var el = document.getElementById('live-profit-preview');
+  el.textContent = state.privacyMode ? 'Lãi: ••••••' : 'Lãi dự kiến: ' + (q - c).toLocaleString('vi-VN') + 'đ';
+}
+
+function checkReturningCustomer() {
+  var phone = document.getElementById('cust-phone').value.trim();
+  var box = document.getElementById('returning-suggestions');
+  var badge = document.getElementById('returning-badge');
+  if (phone.length < 4) {
+    box.classList.add('hidden');
+    badge.classList.add('hidden');
+    return;
+  }
+  var matches = state.orders.filter(function(o) {
+    return o.custPhone && o.custPhone.indexOf(phone) !== -1;
+  });
+  if (!matches.length) {
+    box.classList.add('hidden');
+    badge.classList.add('hidden');
+    return;
+  }
+  badge.classList.remove('hidden');
+  box.classList.remove('hidden');
+  box.innerHTML = matches.slice(0, 3).map(function(m) {
+    return '<button type="button" class="btn btn-sec" style="width:100%;text-align:left;margin-bottom:4px;display:flex;justify-content:space-between;" onclick="applyCustomer('' + m.custName + '','' + m.custPhone + '','' + m.device + '')">' +
+      '<span><strong>' + m.custName + '</strong> (' + m.custPhone + ')</span>' +
+      '<span class="c-blue">' + m.device + '</span></button>';
+  }).join('');
+}
+
+function applyCustomer(name, phone, device) {
+  document.getElementById('cust-name').value = name;
+  document.getElementById('cust-phone').value = phone;
+  if (!document.getElementById('device-model').value) {
+    document.getElementById('device-model').value = device;
+  }
+  document.getElementById('returning-suggestions').classList.add('hidden');
+}
+
+function resetForm() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('form-title').textContent = 'Tiếp nhận phiếu mới';
+  document.getElementById('order-form').reset();
+  setServiceType('Sửa chữa');
+  clearPattern();
+  updateLiveProfit();
+}
+
+function saveOrder(e) {
+  e.preventDefault();
+  var editId = document.getElementById('edit-id').value;
+  var existing = editId ? state.orders.find(function(x) { return x.id === editId; }) : null;
+  var quote = Number(document.getElementById('price-quote').value) || 0;
+  var deposit = Number(document.getElementById('price-deposit').value) || 0;
+  var cost = Number(document.getElementById('price-cost').value) || 0;
+
+  var orderData = {
+    id: editId || ('AL' + String(state.orders.length + 1).padStart(3, '0') + '-' + Math.floor(10 + Math.random() * 89)),
+    createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString(),
+    serviceType: state.serviceType,
+    custName: document.getElementById('cust-name').value.trim(),
+    custPhone: document.getElementById('cust-phone').value.trim(),
+    device: document.getElementById('device-model').value.trim(),
+    imei: document.getElementById('device-imei').value.trim(),
+    pass: document.getElementById('device-pass').value.trim(),
+    fault: document.getElementById('device-fault').value.trim(),
+    pattern: state.patternSeq.slice(),
+    quote: quote,
+    deposit: deposit,
+    cost: cost,
+    payMethod: document.getElementById('pay-method').value,
+    warranty: document.getElementById('warranty-period').value,
+    tech: document.getElementById('tech-name').value.trim(),
+    dueDate: document.getElementById('due-date').value,
+    note: document.getElementById('order-note').value.trim(),
+    status: (existing && existing.status) ? existing.status : 'Đang xử lý'
+  };
+
+  if (editId) {
+    var idx = state.orders.findIndex(function(x) { return x.id === editId; });
+    if (idx !== -1) state.orders[idx] = orderData;
+  } else {
+    state.orders.unshift(orderData);
+  }
+
+  saveState(true);
+  resetForm();
+  state.statusFilter = orderData.status;
+  switchTab('orders');
+  renderAll();
+}
+
+function editOrder(id) {
+  var o = state.orders.find(function(x) { return x.id === id; });
+  if (!o) return;
+  switchTab('create');
+  document.getElementById('edit-id').value = o.id;
+  document.getElementById('form-title').textContent = 'Sửa phiếu #' + o.id;
+  setServiceType(o.serviceType || 'Sửa chữa');
+  document.getElementById('cust-phone').value = o.custPhone || '';
+  document.getElementById('cust-name').value = o.custName || '';
+  document.getElementById('device-model').value = o.device || '';
+  document.getElementById('device-imei').value = o.imei || '';
+  document.getElementById('device-pass').value = o.pass || '';
+  document.getElementById('device-fault').value = o.fault || '';
+  state.patternSeq = Array.isArray(o.pattern) ? o.pattern.slice() : [];
+  renderPattern();
+  document.getElementById('price-quote').value = o.quote || '';
+  document.getElementById('price-deposit').value = o.deposit || '';
+  document.getElementById('price-cost').value = o.cost || '';
+  document.getElementById('pay-method').value = o.payMethod || 'Chưa TT';
+  document.getElementById('warranty-period').value = o.warranty || '1 tháng';
+  document.getElementById('tech-name').value = o.tech || '';
+  document.getElementById('due-date').value = o.dueDate || '';
+  document.getElementById('order-note').value = o.note || '';
+  updateLiveProfit();
+}
+
+function updateStatus(id, newStatus) {
+  var o = state.orders.find(function(x) { return x.id === id; });
+  if (!o) return;
+  o.status = newStatus;
+  if (newStatus === 'Đã giao' && o.payMethod === 'Chưa TT') {
+    o.payMethod = 'Tiền mặt';
+    o.deposit = o.quote;
+  }
+  saveState(true);
+  renderAll();
+}
+
+function deleteOrder(id) {
+  if (!confirm('Xóa phiếu ' + id + '?')) return;
+  state.orders = state.orders.filter(function(x) { return x.id !== id; });
+  saveState(true);
+  renderAll();
+}
+
+function renderStats() {
+  var processing = state.orders.filter(function(o) { return o.status === 'Đang xử lý'; }).length;
+  var ready = state.orders.filter(function(o) { return o.status === 'Đã xong'; }).length;
+  var debt = state.orders
+    .filter(function(o) { return o.status !== 'Hủy'; })
+    .reduce(function(sum, o) { return sum + Math.max(0, (o.quote || 0) - (o.deposit || 0)); }, 0);
+
+  var now = new Date();
+  var monthRev = state.orders
+    .filter(function(o) {
+      var d = new Date(o.createdAt);
+      return o.status !== 'Hủy' && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    })
+    .reduce(function(sum, o) { return sum + (o.quote || 0); }, 0);
+
+  document.getElementById('stat-processing').textContent = String(processing);
+  document.getElementById('stat-ready').textContent = String(ready);
+  document.getElementById('stat-debt').textContent = fmtMoney(debt);
+  document.getElementById('stat-revenue').textContent = fmtMoney(monthRev);
+}
+
+function renderFilters() {
+  var chips = ['Tất cả'].concat(STATUS_LIST);
+  document.getElementById('status-filters').innerHTML = chips.map(function(c) {
+    var active = state.statusFilter === c ? ' active' : '';
+    return '<button type="button" class="chip-btn' + active + '" onclick="setFilter('' + c + '')">' + c + '</button>';
+  }).join('');
+}
+
+function setFilter(f) {
+  state.statusFilter = f;
+  renderFilters();
+  renderOrders();
+}
+
+function statusBadgeClass(st) {
+  if (st === 'Đang xử lý') return 'st-proc';
+  if (st === 'Đã xong') return 'st-done';
+  if (st === 'Đã giao') return 'st-paid';
+  return 'st-canc';
+}
+
+function renderOrders() {
+  var inp = document.getElementById('search-input');
+  var q = (inp && inp.value ? inp.value : '').toLowerCase().trim();
+  var list = state.orders.filter(function(o) {
+    var matchStatus = state.statusFilter === 'Tất cả' || o.status === state.statusFilter;
+    var hay = [o.id, o.custName, o.custPhone, o.device, o.imei, o.fault].join(' ').toLowerCase();
+    var matchQ = !q || hay.indexOf(q) !== -1;
+    return matchStatus && matchQ;
+  });
+
+  var wrap = document.getElementById('orders-list');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:12px;">Không có phiếu nào phù hợp.</div>';
+    return;
+  }
+
+  wrap.innerHTML = list.map(function(o) {
+    var remain = Math.max(0, (o.quote || 0) - (o.deposit || 0));
+    var profit = (o.quote || 0) - (o.cost || 0);
+    return (
+      '<div class="card">' +
+        '<div class="card-title-row">' +
+          '<div>' +
+            '<div class="brand-row">' +
+              '<span class="order-id">#' + o.id + '</span>' +
+              '<span class="badge">' + o.serviceType + '</span>' +
+              '<span class="st-tag ' + statusBadgeClass(o.status) + '">' + o.status + '</span>' +
+            '</div>' +
+            '<div class="dev-name">' + o.device + '</div>' +
+            '<div class="cust-sub">' + o.custName + ' • <a href="tel:' + o.custPhone + '" class="c-blue">' + o.custPhone + '</a></div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div class="dev-name c-green" style="margin-top:0;">' + fmtMoney(o.quote) + '</div>' +
+            (remain > 0
+              ? '<div class="shop-sub c-red">Còn nợ: ' + fmtMoney(remain) + '</div>'
+              : '<div class="shop-sub">' + o.payMethod + '</div>') +
+            (!state.privacyMode
+              ? '<div class="shop-sub c-amber">Vốn: ' + fmtMoney(o.cost) + ' | Lãi: ' + fmtMoney(profit) + '</div>'
+              : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="detail-box">' +
+          '<div><span class="shop-sub">Lỗi:</span> ' + o.fault + '</div>' +
+          (o.imei ? '<div><span class="shop-sub">IMEI:</span> <code>' + o.imei + '</code></div>' : '') +
+          (o.pass ? '<div><span class="shop-sub">Pass:</span> <code class="c-amber">' + o.pass + '</code>' + (o.pattern && o.pattern.length ? ' | Hình: ' + o.pattern.join('→') : '') + '</div>' : '') +
+          (o.tech ? '<div><span class="shop-sub">KTV:</span> ' + o.tech + ' • BH: ' + o.warranty + '</div>' : '') +
+        '</div>' +
+        '<div class="actions-row">' +
+          '<select class="select" style="width:auto;padding:6px 10px;font-size:12px;" onchange="updateStatus('' + o.id + '', this.value)">' +
+            STATUS_LIST.map(function(s) {
+              return '<option value="' + s + '" ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>';
+            }).join('') +
+          '</select>' +
+          '<div class="brand-row" style="gap:6px;">' +
+            '<button type="button" class="btn btn-soft-blue" onclick="openPrintModal('' + o.id + '')">In / QR</button>' +
+            '<button type="button" class="btn btn-sec" onclick="editOrder('' + o.id + '')">Sửa</button>' +
+            '<button type="button" class="btn btn-soft-red" onclick="deleteOrder('' + o.id + '')">Xóa</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderReports() {
+  var valid = state.orders.filter(function(o) { return o.status !== 'Hủy'; });
+  var collected = valid.filter(function(o) { return o.status === 'Đã giao'; }).reduce(function(s, o) { return s + (o.quote || 0); }, 0);
+  var pending = valid.filter(function(o) { return o.status !== 'Đã giao'; }).reduce(function(s, o) { return s + (o.quote || 0); }, 0);
+  var profit = valid.filter(function(o) { return o.status === 'Đã giao'; }).reduce(function(s, o) { return s + ((o.quote || 0) - (o.cost || 0)); }, 0);
+  var cash = valid.filter(function(o) { return o.payMethod === 'Tiền mặt'; }).reduce(function(s, o) { return s + (o.quote || 0); }, 0);
+  var transfer = valid.filter(function(o) { return o.payMethod === 'Chuyển khoản'; }).reduce(function(s, o) { return s + (o.quote || 0); }, 0);
+
+  document.getElementById('rep-collected').textContent = fmtMoney(collected);
+  document.getElementById('rep-pending').textContent = fmtMoney(pending);
+  document.getElementById('rep-profit').textContent = fmtMoney(profit);
+  document.getElementById('rep-profit-card').classList.toggle('hidden', state.privacyMode);
+  document.getElementById('rep-count').textContent = valid.length + ' phiếu';
+  document.getElementById('rep-cash').textContent = fmtMoney(cash);
+  document.getElementById('rep-transfer').textContent = fmtMoney(transfer);
+
+  var now = new Date();
+  var months = [];
+  for (var i = 5; i >= 0; i--) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    var total = valid.filter(function(o) {
+      var od = new Date(o.createdAt);
+      return od.getMonth() === d.getMonth() && od.getFullYear() === d.getFullYear();
+    }).reduce(function(s, o) { return s + (o.quote || 0); }, 0);
+    months.push({ label: 'T' + (d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(-2), total: total });
+  }
+  var maxVal = Math.max.apply(null, [1].concat(months.map(function(m) { return m.total; })));
+  document.getElementById('month-chart').innerHTML = months.map(function(m) {
+    var pct = Math.round((m.total / maxVal) * 100);
+    return (
+      '<div style="margin-bottom:8px;">' +
+        '<div class="card-title-row" style="font-size:11px;margin-bottom:3px;">' +
+          '<span>' + m.label + '</span>' +
+          '<strong class="c-blue">' + fmtMoney(m.total) + '</strong>' +
+        '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function fillSettingsForm() {
+  document.getElementById('cfg-name').value = state.shop.name || '';
+  document.getElementById('cfg-addr').value = state.shop.addr || '';
+  document.getElementById('cfg-phone').value = state.shop.phone || '';
+  document.getElementById('cfg-bank').value = state.shop.bank || '';
+  document.getElementById('cfg-acc').value = state.shop.acc || '';
+  document.getElementById('cfg-fb-url').value = state.shop.fbUrl || '';
+}
+
+function saveShopConfig() {
+  state.shop.name = document.getElementById('cfg-name').value.trim() || 'Alo Alo mobile';
+  state.shop.addr = document.getElementById('cfg-addr').value.trim() || '149 Trần Cao Vân, Đà Nẵng';
+  state.shop.phone = document.getElementById('cfg-phone').value.trim();
+  state.shop.bank = document.getElementById('cfg-bank').value.trim();
+  state.shop.acc = document.getElementById('cfg-acc').value.trim();
+  saveState(true);
+  renderHeader();
+  alert('Đã lưu thông tin cửa hàng!');
+}
+
+function renderHeader() {
+  document.getElementById('hdr-shop-name').textContent = state.shop.name || 'Alo Alo mobile';
+  document.getElementById('hdr-shop-addr').textContent = state.shop.addr || '149 Trần Cao Vân, Đà Nẵng';
+  var badge = document.getElementById('sync-badge');
+  if (state.shop.fbUrl) {
+    badge.textContent = 'Firebase Sync';
+    badge.className = 'badge badge-sync';
+  } else {
+    badge.textContent = 'Máy cục bộ';
+    badge.className = 'badge';
+  }
+}
+
+function connectFirebase() {
+  var url = document.getElementById('cfg-fb-url').value.trim().replace(/\/+$/, '');
+  if (!url) return alert('Vui lòng nhập URL Firebase Realtime Database');
+  state.shop.fbUrl = url;
+  saveState(true);
+  renderHeader();
+  startFirebasePolling();
+  alert('Đã bật đồng bộ Firebase!');
+}
+
+function disconnectFirebase() {
+  state.shop.fbUrl = '';
+  saveState(false);
+  renderHeader();
+  if (fbPollTimer) clearInterval(fbPollTimer);
+  alert('Đã ngắt đồng bộ Firebase.');
+}
+
+function pushToFirebase() {
+  if (!state.shop.fbUrl) return;
+  fetch(state.shop.fbUrl + '/aloalo_orders.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state.orders)
+  }).catch(function() {});
+}
+
+function pullFromFirebase() {
+  if (!state.shop.fbUrl) return;
+  fetch(state.shop.fbUrl + '/aloalo_orders.json')
+    .then(function(res) { return res.ok ? res.json() : null; })
+    .then(function(data) {
+      if (Array.isArray(data)) {
+        state.orders = data;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      }
+    }).catch(function() {});
+}
+
+function startFirebasePolling() {
+  if (fbPollTimer) clearInterval(fbPollTimer);
+  if (!state.shop.fbUrl) return;
+  pullFromFirebase();
+  fbPollTimer = setInterval(pullFromFirebase, 6000);
+}
+
+function openPrintModal(id) {
+  state.activePrintId = id;
+  document.getElementById('print-modal').classList.remove('hidden');
+  setPrintMode(state.printMode);
+}
+
+function closePrintModal() {
+  document.getElementById('print-modal').classList.add('hidden');
+}
+
+function setPrintMode(mode) {
+  state.printMode = mode;
+  document.querySelectorAll('.pm-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-pm') === mode);
+  });
+  var o = state.orders.find(function(x) { return x.id === state.activePrintId; });
+  if (!o) return;
+  var remain = Math.max(0, (o.quote || 0) - (o.deposit || 0));
+  var qrAmount = remain > 0 ? remain : (o.quote || 0);
+  var qrContent = encodeURIComponent(o.id + ' ' + o.device);
+  var qrUrl = (state.shop.bank && state.shop.acc && qrAmount > 0)
+    ? 'https://img.vietqr.io/image/' + state.shop.bank + '-' + state.shop.acc + '-compact2.png?amount=' + qrAmount + '&addInfo=' + qrContent
+    : '';
+
+  var sheet = document.getElementById('print-sheet');
+  if (mode === 'TEM') {
+    sheet.innerHTML =
+      '<div style="font-family:monospace;font-size:12px;border:1px dashed #000;padding:8px;border-radius:6px;">' +
+        '<div style="font-weight:700;font-size:13px;">#' + o.id + ' - ' + o.device + '</div>' +
+        '<div>Khách: ' + o.custName + ' (' + o.custPhone + ')</div>' +
+        '<div>Lỗi: ' + o.fault + '</div>' +
+        (o.pass ? '<div>Pass: ' + o.pass + '</div>' : '') +
+      '</div>';
+    return;
+  }
+
+  sheet.innerHTML =
+    '<div style="font-size:12px;line-height:1.5;">' +
+      '<div style="text-align:center;border-bottom:1px solid #ddd;padding-bottom:8px;margin-bottom:8px;">' +
+        '<div style="font-weight:700;font-size:15px;text-transform:uppercase;">' + state.shop.name + '</div>' +
+        '<div style="font-size:11px;color:#555;">' + state.shop.addr + '</div>' +
+        (state.shop.phone ? '<div style="font-size:11px;color:#555;">Hotline: ' + state.shop.phone + '</div>' : '') +
+        '<div style="font-weight:700;margin-top:6px;">PHIẾU BIÊN NHẬN & BẢO HÀNH (#' + o.id + ')</div>' +
+      '</div>' +
+      '<div><strong>Khách hàng:</strong> ' + o.custName + ' - ' + o.custPhone + '</div>' +
+      '<div><strong>Thiết bị:</strong> ' + o.device + (o.imei ? ' (IMEI: ' + o.imei + ')' : '') + '</div>' +
+      '<div><strong>Tình trạng / Lỗi:</strong> ' + o.fault + '</div>' +
+      '<div><strong>Bảo hành:</strong> ' + o.warranty + ' | <strong>Trạng thái:</strong> ' + o.status + '</div>' +
+      '<div style="border-top:1px solid #ddd;border-bottom:1px solid #ddd;padding:8px 0;margin:8px 0;">' +
+        '<div class="card-title-row"><span>Báo giá:</span><strong>' + (o.quote || 0).toLocaleString('vi-VN') + 'đ</strong></div>' +
+        '<div class="card-title-row"><span>Đã cọc / TT:</span><span>' + (o.deposit || 0).toLocaleString('vi-VN') + 'đ</span></div>' +
+        '<div class="card-title-row"><span>Còn lại:</span><strong>' + remain.toLocaleString('vi-VN') + 'đ</strong></div>' +
+      '</div>' +
+      (qrUrl ? (
+        '<div style="text-align:center;margin-top:8px;">' +
+          '<div style="font-size:11px;font-weight:600;margin-bottom:4px;">Quét VietQR thanh toán</div>' +
+          '<img src="' + qrUrl + '" alt="VietQR" style="width:150px;height:150px;object-fit:contain;">' +
+        '</div>'
+      ) : '') +
+      '<div style="font-size:10px;color:#555;font-style:italic;margin-top:8px;">' + (o.note || 'Quý khách vui lòng kiểm tra máy và giữ phiếu để bảo hành.') + '</div>' +
+    '</div>';
+}
+
+function copyReceiptText() {
+  var o = state.orders.find(function(x) { return x.id === state.activePrintId; });
+  if (!o) return;
+  var remain = Math.max(0, (o.quote || 0) - (o.deposit || 0));
+  var lines = [
+    state.shop.name + ' (' + state.shop.addr + ')',
+    'Phiếu #' + o.id + ' - ' + o.status,
+    'Khách: ' + o.custName + ' (' + o.custPhone + ')',
+    'Máy: ' + o.device,
+    'Lỗi: ' + o.fault,
+    'Giá: ' + (o.quote || 0).toLocaleString('vi-VN') + 'đ | Cọc: ' + (o.deposit || 0).toLocaleString('vi-VN') + 'đ | Còn: ' + remain.toLocaleString('vi-VN') + 'đ',
+    'BH: ' + o.warranty
+  ];
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join('
+')).catch(function() {});
+  }
+  alert('Đã copy nội dung phiếu để dán gửi Zalo!');
+}
+
+function exportJSON() {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aloalo-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+
+function exportCSV() {
+  var headers = ['MaPhieu', 'Loai', 'KhachHang', 'SDT', 'DoiMay', 'IMEI', 'Loi', 'GiaBao', 'TienCoc', 'GiaVon', 'TrangThai', 'BaoHanh'];
+  var rows = state.orders.map(function(o) {
+    return [o.id, o.serviceType, o.custName, o.custPhone, o.device, o.imei, o.fault, o.quote, o.deposit, o.cost, o.status, o.warranty]
+      .map(function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; })
+      .join(',');
+  });
+  var csv = '﻿' + [headers.join(',')].concat(rows).join('
+');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aloalo-orders-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+function importJSON(e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    try {
+      var parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed.orders)) {
+        state = Object.assign({}, state, parsed, {
+          shop: Object.assign({}, state.shop, parsed.shop || {})
+        });
+        saveState(true);
+        renderAll();
+        alert('Khôi phục dữ liệu thành công!');
+      } else {
+        alert('File JSON không đúng định dạng.');
+      }
+    } catch (err) {
+      alert('Không thể đọc file JSON.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  renderHeader();
+  renderStats();
+  renderFilters();
+  renderOrders();
+  updateLiveProfit();
+}
+
+loadState();
+initChipsAndPattern();
+renderAll();
+startFirebasePolling();
+</script>
+</body>
+</html>
